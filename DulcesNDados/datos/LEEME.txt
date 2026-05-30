@@ -1,0 +1,3 @@
+Esta carpeta guarda el archivo de datos del sistema (sistema.dat).
+Se crea automaticamente la primera vez que se ejecuta cualquier consola.
+Si desea empezar desde cero con los datos de ejemplo, borre sistema.dat.

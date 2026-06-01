@@ -2,24 +2,27 @@ package interfaz;
 
 import java.util.ArrayList;
 
-import logica.SistemaDulcesNDados;
-import modelo.JuegoMesa;
-
 public class ControladorInterfaz {
 
-    private SistemaDulcesNDados sistema;
+    private ArrayList<String> nombresJuegos;
+    private ArrayList<Integer> minJugadores;
+    private ArrayList<Integer> maxJugadores;
+    private ArrayList<Integer> edadesMinimas;
+    private ArrayList<Integer> copiasVenta;
+    private ArrayList<Integer> copiasPrestamo;
 
-    private int[] copiasVenta;
-    private int[] copiasPrestamo;
     private double[] ventasCafeCincoDias;
     private double[] ventasJuegosCincoDias;
     private int[] reservasSemana;
 
     public ControladorInterfaz() {
-        sistema = new SistemaDulcesNDados();
+        nombresJuegos = new ArrayList<String>();
+        minJugadores = new ArrayList<Integer>();
+        maxJugadores = new ArrayList<Integer>();
+        edadesMinimas = new ArrayList<Integer>();
+        copiasVenta = new ArrayList<Integer>();
+        copiasPrestamo = new ArrayList<Integer>();
 
-        copiasVenta = new int[20];
-        copiasPrestamo = new int[20];
         ventasCafeCincoDias = new double[5];
         ventasJuegosCincoDias = new double[5];
         reservasSemana = new int[7];
@@ -53,61 +56,44 @@ public class ControladorInterfaz {
         reservasSemana[6] = 20;
     }
 
-    public SistemaDulcesNDados getSistema() {
-        return sistema;
-    }
-
     public String[] getNombresJuegos() {
-        ArrayList<JuegoMesa> juegos = sistema.getInventarioPrestamosJuego().getJuegos();
-        String[] nombres = new String[juegos.size()];
+        String[] nombres = new String[nombresJuegos.size()];
 
-        for (int i = 0; i < juegos.size(); i++) {
-            nombres[i] = juegos.get(i).getNombre();
+        for (int i = 0; i < nombresJuegos.size(); i++) {
+            nombres[i] = nombresJuegos.get(i);
         }
 
         return nombres;
     }
 
     public Object[][] getDatosTablaJuegos() {
-        ArrayList<JuegoMesa> juegos = sistema.getInventarioPrestamosJuego().getJuegos();
-        Object[][] datos = new Object[juegos.size()][6];
+        Object[][] datos = new Object[nombresJuegos.size()][6];
 
-        for (int i = 0; i < juegos.size(); i++) {
-            JuegoMesa juego = juegos.get(i);
-
+        for (int i = 0; i < nombresJuegos.size(); i++) {
             datos[i][0] = i + 1;
-            datos[i][1] = juego.getNombre();
-            datos[i][2] = juego.getCantidadMinima();
-            datos[i][3] = juego.getCantidadMaxima();
-            datos[i][4] = juego.getEdadMinima();
-            datos[i][5] = juego.estaDisponible() ? "Disponible" : "Prestado";
+            datos[i][1] = nombresJuegos.get(i);
+            datos[i][2] = minJugadores.get(i);
+            datos[i][3] = maxJugadores.get(i);
+            datos[i][4] = edadesMinimas.get(i);
+            datos[i][5] = "Disponible";
         }
 
         return datos;
     }
 
-    public void registrarJuego(String nombre, int minJugadores, int maxJugadores, int edadMinima,
-            int cantidadVenta, int cantidadPrestamo) {
-
-        JuegoMesa juego = new JuegoMesa(nombre, minJugadores, maxJugadores, edadMinima);
-        sistema.agregarJuegoPrestamo(juego);
-
-        int posicion = sistema.getInventarioPrestamosJuego().getJuegos().size() - 1;
-
-        if (posicion >= copiasVenta.length) {
-            ampliarArreglosCopias();
-        }
-
-        copiasVenta[posicion] = cantidadVenta;
-        copiasPrestamo[posicion] = cantidadPrestamo;
+    public void registrarJuego(String nombre, int min, int max, int edad, int venta, int prestamo) {
+        nombresJuegos.add(nombre);
+        minJugadores.add(min);
+        maxJugadores.add(max);
+        edadesMinimas.add(edad);
+        copiasVenta.add(venta);
+        copiasPrestamo.add(prestamo);
     }
 
     public int[] getCopiasVentaPrestamo(String nombreJuego) {
-        ArrayList<JuegoMesa> juegos = sistema.getInventarioPrestamosJuego().getJuegos();
-
-        for (int i = 0; i < juegos.size(); i++) {
-            if (juegos.get(i).getNombre().equalsIgnoreCase(nombreJuego)) {
-                return new int[] { copiasVenta[i], copiasPrestamo[i] };
+        for (int i = 0; i < nombresJuegos.size(); i++) {
+            if (nombresJuegos.get(i).equalsIgnoreCase(nombreJuego)) {
+                return new int[] { copiasVenta.get(i), copiasPrestamo.get(i) };
             }
         }
 
@@ -126,15 +112,15 @@ public class ControladorInterfaz {
         return reservasSemana;
     }
 
-    public void registrarVentaReporte(int dia, String tipo, double valorConImpuestos) {
-        if (dia < 0 || dia >= 5 || valorConImpuestos < 0) {
+    public void registrarVentaReporte(int dia, String tipo, double totalPagado) {
+        if (dia < 0 || dia >= 5 || totalPagado < 0) {
             return;
         }
 
         if (tipo.equalsIgnoreCase("CAFE")) {
-            ventasCafeCincoDias[dia] = ventasCafeCincoDias[dia] + valorConImpuestos / 1.08;
+            ventasCafeCincoDias[dia] = ventasCafeCincoDias[dia] + totalPagado / 1.08;
         } else {
-            ventasJuegosCincoDias[dia] = ventasJuegosCincoDias[dia] + valorConImpuestos / 1.19;
+            ventasJuegosCincoDias[dia] = ventasJuegosCincoDias[dia] + totalPagado / 1.19;
         }
     }
 
@@ -144,20 +130,5 @@ public class ControladorInterfaz {
         }
 
         reservasSemana[diaSemana] = reservasSemana[diaSemana] + cantidad;
-    }
-
-    private void ampliarArreglosCopias() {
-        int nuevoTamano = copiasVenta.length * 2;
-
-        int[] nuevasCopiasVenta = new int[nuevoTamano];
-        int[] nuevasCopiasPrestamo = new int[nuevoTamano];
-
-        for (int i = 0; i < copiasVenta.length; i++) {
-            nuevasCopiasVenta[i] = copiasVenta[i];
-            nuevasCopiasPrestamo[i] = copiasPrestamo[i];
-        }
-
-        copiasVenta = nuevasCopiasVenta;
-        copiasPrestamo = nuevasCopiasPrestamo;
     }
 }

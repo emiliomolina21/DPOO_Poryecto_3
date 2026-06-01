@@ -6,7 +6,6 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="con" path="org.eclipse.jdt.junit.JUNIT_CONTAINER/4"/>
-	<classpathentry excluding="test/" kind="src" path="DPOO_proyecto_2/src"/>
 	<classpathentry kind="src" path="DulcesNDados/src"/>
-	<classpathentry kind="output" path="DPOO_proyecto_2/bin"/>
+	<classpathentry kind="output" path="DulcesNDados/bin"/>
 </classpath>
